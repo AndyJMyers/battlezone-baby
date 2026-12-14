@@ -208,8 +208,8 @@
     gameTime += dt;
     stats.alchemy[alchemy] += dt;
     shotWait -= dt;
-    hitMarker -= dt;
-    threatPulse -= dt;
+    hitMarker = Math.max(0, hitMarker - dt);
+    threatPulse = Math.max(0, threatPulse - dt);
     recoil *= Math.pow(.025, dt);
     shake *= Math.pow(.025, dt);
     updatePlayer(dt);
@@ -976,7 +976,7 @@
     ctx.globalAlpha = .9;
     ctx.lineWidth = hitMarker > 0 ? 2.4 : 1;
     ctx.beginPath();
-    ctx.arc(x, y, radius + hitMarker * 22, 0, TAU);
+    ctx.arc(x, y, Math.max(1, radius + hitMarker * 22), 0, TAU);
     ctx.stroke();
     for (const angle of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
       ctx.beginPath();
