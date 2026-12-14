@@ -34,12 +34,16 @@ Battlezone Baby turns the original music visualisation into the game it always w
 
 - High-tech tank startup theatre with fast slicing titles and an explosive system check
 - Classic first-person vector combat with a modern, music-responsive finish
-- Mouse cannon aiming and firing; `WASD` tank movement
+- Ballistic mouse aiming: horizontal movement turns the turret, vertical movement sets range
+- Turret inertia, shell arcs, recoil, weak points, rear armour and long-range bonuses
+- Five distinct enemy roles: battle tanks, flanking scouts, missile carriers, heavy armour and saucers
+- Rotating eliminate, intercept and survival missions with escalating tactical pressure
 - Six gameplay-changing Alchemies: Emerald, Neon, Negative, Lunar, Storm and Desert
 - Original **Battlezone Baby** soundtrack included by default
 - Local music-folder selection — chosen audio never leaves your machine
 - Procedural engine, cannon, missile, impact, explosion and UI sound effects
-- Persistent local Hall of Fame with three-character initials
+- Full after-action scorecard covering accuracy, criticals, longest hit, combo, missions and rank
+- Persistent local Hall of Fame with three-character initials and performance grade
 - The only respectable continue screen: **INSERT 10p**
 - Fullscreen with `F`; hide the control card with `H`
 
@@ -48,7 +52,7 @@ Battlezone Baby turns the original music visualisation into the game it always w
 | Control | Action |
 |---|---|
 | `W A S D` | Drive and steer |
-| Mouse | Aim cannon |
+| Mouse | Aim cannon and set range |
 | Click / Space | Fire |
 | `Q` | Cycle Alchemy |
 | `F` | Fullscreen |

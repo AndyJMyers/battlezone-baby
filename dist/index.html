@@ -32,15 +32,21 @@
       <div><span class="micro">SCORE</span><strong id="score">000000</strong></div>
       <div><span class="micro">WAVE</span><strong id="wave">01</strong></div>
       <div class="hud-title">BATTLEZONE <b>BABY</b></div>
+      <div><span class="micro">COMBO</span><strong id="combo">×1.00</strong></div>
       <div><span class="micro">ARMOUR</span><strong id="armour">100</strong></div>
       <div><span class="micro">ALCHEMY</span><strong id="alchemyName">EMERALD</strong></div>
     </header>
+
+    <section class="objective" aria-live="polite">
+      <div><span id="objectiveLabel">CLEAR THE GRID</span><strong id="objectiveCount">0 / 9</strong></div>
+      <div class="objective-track"><i id="objectiveFill"></i></div>
+    </section>
 
     <aside id="controls" class="controls">
       <div class="control-head"><span>DRIVER'S NOTES</span><button id="closeControls" aria-label="Hide controls">×</button></div>
       <dl>
         <div><dt>W A S D</dt><dd>drive / steer</dd></div>
-        <div><dt>MOUSE</dt><dd>aim cannon</dd></div>
+        <div><dt>MOUSE</dt><dd>aim / set range</dd></div>
         <div><dt>CLICK</dt><dd>fire</dd></div>
         <div><dt>Q</dt><dd>alchemy</dd></div>
         <div><dt>F</dt><dd>full screen</dd></div>
@@ -51,6 +57,7 @@
         <button id="musicToggle">MUSIC ON</button>
         <label class="folder-button">CHANGE MUSIC<input id="musicPicker" type="file" accept="audio/*" multiple webkitdirectory></label>
       </div>
+      <p id="alchemyTrait" class="alchemy-trait">BALANCED ARMOUR / PRECISION</p>
     </aside>
 
     <div id="status" class="status">SYSTEM STANDBY</div>
@@ -62,8 +69,19 @@
     </section>
 
     <section id="gameOver" class="panel hidden">
-      <p class="eyebrow">OPTICS DARK / ARMOUR GONE</p><h2>MISSION OVER</h2>
-      <p id="finalScore" class="final-score">000000</p>
+      <p class="eyebrow">AFTER-ACTION REPORT</p>
+      <div class="rank-lockup"><span id="rankLetter">A</span><div><h2 id="rankTitle">BATTLEZONE ACE</h2><p id="finalScore" class="final-score">000000</p></div></div>
+      <div class="scorecard">
+        <div><span>ACCURACY</span><strong id="statAccuracy">0%</strong></div>
+        <div><span>HOSTILES</span><strong id="statKills">0</strong></div>
+        <div><span>CRITICALS</span><strong id="statCriticals">0</strong></div>
+        <div><span>LONGEST HIT</span><strong id="statLongest">0m</strong></div>
+        <div><span>BEST COMBO</span><strong id="statCombo">×1.00</strong></div>
+        <div><span>MISSIONS</span><strong id="statMissions">0</strong></div>
+        <div><span>DISTANCE</span><strong id="statDistance">0m</strong></div>
+        <div><span>SURVIVAL</span><strong id="statTime">0:00</strong></div>
+        <div class="scorecard-wide"><span>FAVOURITE ALCHEMY</span><strong id="statAlchemy">EMERALD BADLANDS</strong></div>
+      </div>
       <form id="initialsForm" class="initials-form">
         <label for="initials">ENTER INITIALS</label>
         <input id="initials" maxlength="3" pattern="[A-Za-z0-9]{1,3}" autocomplete="off" value="AAA">
