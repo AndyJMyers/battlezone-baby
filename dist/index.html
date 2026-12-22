@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://andyjmyers.github.io/battlezone-baby/assets/battlezone-baby-cover.jpg">
   <title>Battlezone Baby</title>
-  <link rel="stylesheet" href="styles.css?v=gameplay-2">
+  <link rel="stylesheet" href="styles.css?v=wingsuit-1">
 </head>
 <body>
   <main id="cabinet" class="cabinet" data-alchemy="emerald">
@@ -40,6 +40,18 @@
     <section class="objective" aria-live="polite">
       <div><span id="objectiveLabel">CLEAR THE GRID</span><strong id="objectiveCount">0 / 9</strong></div>
       <div class="objective-track"><i id="objectiveFill"></i></div>
+    </section>
+
+    <section id="wingsuitHud" class="wingsuit-hud hidden" aria-live="polite">
+      <p id="wingsuitKicker">WINGSUIT INTERLUDE</p>
+      <h2 id="wingsuitBiome">ALPINE TEETH</h2>
+      <div class="wing-readout">
+        <div><span>SPEED</span><strong id="wingSpeed">202</strong><small>KM/H</small></div>
+        <div><span>VECTOR GATES</span><strong id="wingGates">0/14</strong></div>
+        <div><span>SUIT INTEGRITY</span><strong id="wingIntegrity">◆◆◆</strong></div>
+        <div><span>EXTRACTION</span><strong id="wingTime">31.0s</strong></div>
+      </div>
+      <p class="wing-controls">MOUSE / BANK + DIVE &nbsp;·&nbsp; W / BOOST &nbsp;·&nbsp; S / AIRBRAKE &nbsp;·&nbsp; SKIM LOW FOR BONUS</p>
     </section>
 
     <aside id="controls" class="controls">
@@ -78,6 +90,8 @@
         <div><span>LONGEST HIT</span><strong id="statLongest">0m</strong></div>
         <div><span>BEST COMBO</span><strong id="statCombo">×1.00</strong></div>
         <div><span>MISSIONS</span><strong id="statMissions">0</strong></div>
+        <div><span>WING GATES</span><strong id="statGates">0</strong></div>
+        <div><span>LOW SKIMS</span><strong id="statSkims">0</strong></div>
         <div><span>DISTANCE</span><strong id="statDistance">0m</strong></div>
         <div><span>SURVIVAL</span><strong id="statTime">0:00</strong></div>
         <div class="scorecard-wide"><span>FAVOURITE ALCHEMY</span><strong id="statAlchemy">EMERALD BADLANDS</strong></div>
@@ -99,6 +113,6 @@
     <div id="toast" class="toast" role="status"></div>
     <audio id="soundtrack" src="assets/battlezone-baby.mp3" loop preload="auto"></audio>
   </main>
-  <script src="game.js?v=gameplay-2"></script>
+  <script src="game.js?v=wingsuit-1"></script>
 </body>
 </html>

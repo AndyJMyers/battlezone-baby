@@ -38,6 +38,8 @@ Battlezone Baby turns the original music visualisation into the game it always w
 - Turret inertia, shell arcs, recoil, weak points, rear armour and long-range bonuses
 - Five distinct enemy roles: battle tanks, flanking scouts, missile carriers, heavy armour and saucers
 - Rotating eliminate, intercept and survival missions with escalating tactical pressure
+- Playable wingsuit interludes every three missions across mountains, moonscapes, jungle canopies and sea cliffs
+- Vector gates, aerial hazards, boost/airbrake handling, low-skimming bonuses and clean-run armour restoration
 - Six gameplay-changing Alchemies: Emerald, Neon, Negative, Lunar, Storm and Desert
 - Original **Battlezone Baby** soundtrack included by default
 - Local music-folder selection — chosen audio never leaves your machine
@@ -58,6 +60,8 @@ Battlezone Baby turns the original music visualisation into the game it always w
 | `F` | Fullscreen |
 | `H` | Hide controls |
 | `P` / `Esc` | Pause |
+
+During wingsuit interludes, move the mouse to bank and dive, hold `W` to boost and `S` to airbrake. Fly through vector gates, avoid hazards and skim the terrain for bonus points.
 
 ## Run locally
 

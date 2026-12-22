@@ -35,6 +35,17 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .objective-track { height:3px; margin-top:6px; background:color-mix(in srgb,var(--line) 16%,transparent); overflow:hidden; }
 .objective-track i { display:block; width:0; height:100%; background:var(--line); box-shadow:0 0 12px var(--line); transition:width .18s linear; }
 
+.wingsuit-hud { position:absolute; z-index:12; inset:24px 24px auto; pointer-events:none; text-align:center; color:#eaffff; text-shadow:0 0 16px currentColor; }
+.wingsuit-hud > p:first-child { margin:0; font-size:.65rem; letter-spacing:.34em; opacity:.72; }
+.wingsuit-hud h2 { margin:8px 0 18px; font-size:clamp(2rem,6vw,5.6rem); line-height:.78; letter-spacing:-.06em; }
+.wing-readout { display:grid; grid-template-columns:repeat(4,minmax(110px,1fr)); gap:8px; width:min(820px,92vw); margin:auto; }
+.wing-readout > div { padding:7px 10px; border-top:1px solid currentColor; background:linear-gradient(180deg,rgba(160,240,255,.1),transparent); }
+.wing-readout span,.wing-readout small { display:block; font-size:.58rem; letter-spacing:.18em; opacity:.62; }
+.wing-readout strong { display:inline-block; font-size:clamp(1rem,2.1vw,1.55rem); letter-spacing:.08em; }
+.wing-readout small { display:inline-block; margin-left:5px; }
+.wing-controls { margin:12px 0 0; font-size:.62rem; letter-spacing:.14em; opacity:.65; }
+.wingsuit-mode .hud,.wingsuit-mode .objective,.wingsuit-mode .controls,.wingsuit-mode .alchemy-button,.wingsuit-mode .status { opacity:0; pointer-events:none; }
+
 .controls { position:absolute; z-index:9; left:20px; bottom:20px; width:min(290px,calc(100vw - 40px)); border:1px solid color-mix(in srgb,var(--line) 55%,transparent); background:color-mix(in srgb,var(--sky) 82%,transparent); box-shadow:0 0 35px color-mix(in srgb,var(--line) 14%,transparent),inset 0 0 22px color-mix(in srgb,var(--line) 7%,transparent); backdrop-filter:blur(8px); padding:12px; transition:transform .35s,opacity .35s; }
 .controls.hidden-controls { transform:translateX(calc(-100% - 30px)); opacity:0; pointer-events:none; }
 .control-head { display:flex; justify-content:space-between; font-size:.72rem; letter-spacing:.2em; color:var(--hot); margin-bottom:8px; }
@@ -127,6 +138,10 @@ h2 { font-size:clamp(3rem,8vw,7rem); line-height:.8; margin:10px 0 18px; letter-
   .initials-form { grid-template-columns:1fr; }
   .initials-form label { grid-column:auto; }
   .coin-panel { padding-top:5vh; }
+  .wingsuit-hud { inset:12px 8px auto; }
+  .wing-readout { grid-template-columns:repeat(2,1fr); gap:3px; }
+  .wingsuit-hud h2 { margin-bottom:10px; }
+  .wing-controls { font-size:.5rem; line-height:1.55; }
 }
 @media (prefers-reduced-motion:reduce) {
   .boot-slice { animation:none; }

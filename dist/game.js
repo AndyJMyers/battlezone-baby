@@ -41,6 +41,13 @@
     saucer: { name: 'ATTACK SAUCER', hp: 2, speed: 12, range: 95, cool: 3.2, points: 440, height: 14, damage: 14 }
   };
 
+  const wingsuitBiomes = [
+    { id: 'mountains', name: 'ALPINE TEETH', strap: 'THREAD THE SUMMITS', sky: '#06101c', haze: '#193b55', line: '#82efff', hot: '#fff2a1', danger: '#ff5f64' },
+    { id: 'moon', name: 'LUNAR RIFT', strap: 'LOW GRAVITY / HIGH VELOCITY', sky: '#080511', haze: '#211932', line: '#d3b6ff', hot: '#fff6db', danger: '#ff557a' },
+    { id: 'jungle', name: 'GREEN CATHEDRAL', strap: 'CUT THE CANOPY', sky: '#03110d', haze: '#0e3525', line: '#5dff9d', hot: '#f0ff9a', danger: '#ff825c' },
+    { id: 'cliffs', name: 'SEA CLIFF RUN', strap: 'RIDE THE CROSSWIND', sky: '#061522', haze: '#17465a', line: '#5eeaff', hot: '#fff0a5', danger: '#ff6f65' }
+  ];
+
   let W = innerWidth;
   let H = innerHeight;
   let DPR = 1;
@@ -62,6 +69,9 @@
   let intermission = 0;
   let controlsHidden = false;
   let mission = null;
+  let wingsuit = null;
+  let interludeIndex = 0;
+  let lastInterludeMission = 0;
   let player = { x: 0, z: 0, a: 0, speed: 0, turret: 0, distance: 0 };
   let enemies = [];
   let shots = [];
@@ -141,7 +151,8 @@
   function blankStats() {
     return {
       shots: 0, hits: 0, kills: 0, criticals: 0, longest: 0, bestCombo: 1,
-      damage: 0, missions: 0, start: performance.now(), types: {}, alchemy: Array(6).fill(0)
+      damage: 0, missions: 0, gates: 0, skims: 0, interludes: 0,
+      start: performance.now(), types: {}, alchemy: Array(6).fill(0)
     };
   }
 
@@ -156,6 +167,9 @@
     combo = 1;
     recoil = 0;
     intermission = 0;
+    wingsuit = null;
+    interludeIndex = 0;
+    lastInterludeMission = 0;
     player = { x: 0, z: 0, a: 0, speed: 0, turret: 0, distance: 0 };
     enemies = [];
     shots = [];
@@ -165,6 +179,8 @@
     stats = blankStats();
     mission = createMission(wave);
     mode = 'play';
+    cabinet.classList.remove('wingsuit-mode');
+    $('#wingsuitHud').classList.add('hidden');
     $('#gameOver').classList.add('hidden');
     $('#coinPanel').classList.add('hidden');
     applyAlchemy(false);
@@ -200,6 +216,7 @@
     const dt = Math.min(.034, (time - last) / 1000 || 0);
     last = time;
     if (mode === 'play') update(dt);
+    if (mode === 'wingsuit') updateWingsuit(dt);
     draw();
     raf = requestAnimationFrame(loop);
   }
@@ -218,10 +235,8 @@
     if (intermission > 0) {
       intermission -= dt;
       if (intermission <= 0) {
-        wave += 1;
-        mission = createMission(wave);
-        spawnTimer = .4;
-        announceMission();
+        if (stats.missions > 0 && stats.missions % 3 === 0 && lastInterludeMission !== stats.missions) startWingsuit();
+        else advanceMission();
       }
     } else {
       updateMission(dt);
@@ -276,6 +291,13 @@
     toast(`MISSION COMPLETE / BONUS ${bonus}`);
     floaters.push({ text: `MISSION +${bonus}`, x: player.x, y: 13, z: player.z + 50, life: 2.4, col: 4 });
     sfx('mission');
+  }
+
+  function advanceMission() {
+    wave += 1;
+    mission = createMission(wave);
+    spawnTimer = .4;
+    announceMission();
   }
 
   function chooseEnemyType() {
@@ -590,6 +612,8 @@
     $('#statLongest').textContent = `${Math.round(stats.longest)}m`;
     $('#statCombo').textContent = `×${stats.bestCombo.toFixed(2)}`;
     $('#statMissions').textContent = stats.missions;
+    $('#statGates').textContent = stats.gates;
+    $('#statSkims').textContent = stats.skims;
     $('#statDistance').textContent = `${Math.round(player.distance)}m`;
     $('#statTime').textContent = formatTime(elapsed);
     $('#statAlchemy').textContent = favouriteAlchemy();
@@ -669,18 +693,19 @@
   function keyDown(event) {
     const key = event.key.toLowerCase();
     keys[key] = true;
-    if (['f', 'h', 'q', 'p', 'escape', ' '].includes(key)) event.preventDefault();
+    if (['f', 'h', 'q', 'p', 'escape', ' ', 'i'].includes(key)) event.preventDefault();
     if (key === 'f') toggleFull();
     if (key === 'h') toggleControls();
     if (key === 'q') cycleAlchemy();
     if (key === 'p' || key === 'escape') togglePause();
     if (key === ' ') fire();
+    if (key === 'i' && mode === 'play') startWingsuit();
   }
   function toggleControls() { controlsHidden = !controlsHidden; $('#controls').classList.toggle('hidden-controls', controlsHidden); }
   function toggleFull() { document.fullscreenElement ? document.exitFullscreen() : cabinet.requestFullscreen().catch(() => toast('FULL SCREEN UNAVAILABLE')); }
   function togglePause() {
-    if (mode === 'play') { mode = 'pause'; $('#pausePanel').classList.remove('hidden'); soundtrack.volume = .22; }
-    else if (mode === 'pause') { mode = 'play'; $('#pausePanel').classList.add('hidden'); soundtrack.volume = .58; last = performance.now(); }
+    if (mode === 'play' || mode === 'wingsuit') { $('#pausePanel').dataset.returnMode = mode; mode = 'pause'; $('#pausePanel').classList.remove('hidden'); soundtrack.volume = .22; }
+    else if (mode === 'pause') { mode = $('#pausePanel').dataset.returnMode || 'play'; $('#pausePanel').classList.add('hidden'); soundtrack.volume = .58; last = performance.now(); }
   }
   function toggleMusic() {
     musicOn = !musicOn;
@@ -752,6 +777,9 @@
     if (type === 'alchemy' || type === 'wave' || type === 'mission') { duration = .52; from = 220; to = 880; volume = .08; waveform = 'sine'; }
     if (type === 'coin') { duration = .18; from = 1400; to = 2100; volume = .1; waveform = 'sine'; }
     if (type === 'boot') { duration = .08; from = 250; to = 400; volume = .04; waveform = 'sine'; }
+    if (type === 'gate') { duration = .28; from = 620; to = 1480; volume = .085; waveform = 'sine'; }
+    if (type === 'skim') { duration = .16; from = 180; to = 440; volume = .045; waveform = 'sawtooth'; }
+    if (type === 'winghit') { duration = .48; from = 125; to = 24; volume = .16; waveform = 'sawtooth'; }
     oscillator.type = waveform;
     oscillator.frequency.setValueAtTime(from, now);
     oscillator.frequency.exponentialRampToValueAtTime(Math.max(10, to), now + duration);
@@ -763,6 +791,233 @@
     else oscillator.connect(filter).connect(gain).connect(audioCtx.destination);
     oscillator.start(now);
     oscillator.stop(now + duration);
+  }
+
+  function startWingsuit() {
+    if (mode !== 'play') return;
+    const biome = wingsuitBiomes[interludeIndex % wingsuitBiomes.length];
+    interludeIndex += 1;
+    lastInterludeMission = stats.missions;
+    enemies = []; shots = []; particles = []; rings = [];
+    const gates = Array.from({ length: 14 }, (_, i) => ({
+      z: 150 + i * 118,
+      x: (hash(i * 7 + interludeIndex * 19) - .5) * 112,
+      y: 29 + hash(i * 11 + interludeIndex * 31) * 45,
+      radius: 15 + hash(i + 81) * 5,
+      resolved: false
+    }));
+    const hazards = Array.from({ length: 17 }, (_, i) => ({
+      z: 205 + i * 94,
+      x: (hash(i * 13 + interludeIndex * 43) - .5) * 130,
+      y: 20 + hash(i * 17 + 22) * 55,
+      size: 7 + hash(i * 29) * 9,
+      resolved: false
+    }));
+    wingsuit = { biome, x: 0, y: 54, bank: 0, distance: 0, speed: 92, time: 31, integrity: 3, gates, hazards, collected: 0, streak: 0, skimClock: 0, hitClock: 0 };
+    mode = 'wingsuit';
+    cabinet.classList.add('wingsuit-mode');
+    $('#wingsuitHud').classList.remove('hidden');
+    $('#wingsuitBiome').textContent = biome.name;
+    $('#wingsuitKicker').textContent = `WINGSUIT INTERLUDE / ${biome.strap}`;
+    updateWingsuitHUD();
+    toast(`WINGSUIT DEPLOY / ${biome.name}`);
+    sfx('wave');
+  }
+
+  function wingsuitTerrain(x, z) {
+    const b = wingsuit.biome.id;
+    const rough = Math.sin(z * .018 + x * .027) * 4 + Math.sin(z * .043 - x * .011) * 3;
+    if (b === 'mountains') return 9 + rough + Math.max(0, Math.abs(x) - 48) * .32;
+    if (b === 'moon') return 5 + rough * .45;
+    if (b === 'jungle') return 12 + rough * .7 + (hash(Math.floor((z + 30) / 55)) > .72 ? 7 : 0);
+    return 7 + rough * .3 + Math.max(0, Math.abs(x) - 58) * .42;
+  }
+
+  function updateWingsuit(dt) {
+    const w = wingsuit;
+    if (!w) return;
+    gameTime += dt;
+    w.time -= dt;
+    w.hitClock = Math.max(0, w.hitClock - dt);
+    shake *= Math.pow(.025, dt);
+    const targetX = clamp((mouse.x / W - .5) * 170 + ((keys.d ? 1 : 0) - (keys.a ? 1 : 0)) * 30, -94, 94);
+    const targetY = clamp(88 - mouse.y / H * 72, 17, 86);
+    const previousX = w.x;
+    w.x = lerp(w.x, targetX, 1 - Math.pow(.0015, dt));
+    w.y = lerp(w.y, targetY, 1 - Math.pow(.0025, dt));
+    w.bank = lerp(w.bank, clamp((w.x - previousX) / Math.max(dt, .001) * .008, -.8, .8), 1 - Math.pow(.008, dt));
+    const targetSpeed = keys.w ? 132 : keys.s ? 67 : 94;
+    w.speed = lerp(w.speed, targetSpeed, 1 - Math.pow(.018, dt));
+    w.distance += w.speed * dt;
+    player.distance += w.speed * dt;
+    if (engineOsc) {
+      engineOsc.frequency.setTargetAtTime(82 + w.speed * .55, audioCtx.currentTime, .08);
+      engineGain.gain.setTargetAtTime(.012 + w.speed * .00012, audioCtx.currentTime, .08);
+    }
+    for (const gate of w.gates) {
+      if (!gate.resolved && gate.z <= w.distance + 4) {
+        gate.resolved = true;
+        if (Math.hypot(w.x - gate.x, w.y - gate.y) < gate.radius) {
+          w.collected += 1; w.streak += 1; stats.gates += 1;
+          const points = 180 + w.streak * 55;
+          score += points;
+          toast(`VECTOR GATE +${points} / STREAK ${w.streak}`);
+          sfx('gate'); flash(.08);
+        } else w.streak = 0;
+      }
+    }
+    for (const hazard of w.hazards) {
+      if (!hazard.resolved && hazard.z <= w.distance + 3) {
+        hazard.resolved = true;
+        if (Math.hypot(w.x - hazard.x, w.y - hazard.y) < hazard.size + 5) wingsuitImpact();
+      }
+    }
+    const clearance = w.y - wingsuitTerrain(w.x, w.distance + 8);
+    if (clearance < 5 && w.hitClock <= 0) {
+      w.y += 14;
+      wingsuitImpact();
+    } else if (clearance < 13) {
+      w.skimClock += dt;
+      if (w.skimClock >= .55) {
+        w.skimClock = 0; stats.skims += 1; score += 35 + w.streak * 5; sfx('skim');
+      }
+    } else w.skimClock = 0;
+    updateWingsuitHUD();
+    if (w.time <= 0 || w.distance > 1760) finishWingsuit();
+  }
+
+  function wingsuitImpact() {
+    const w = wingsuit;
+    if (!w || w.hitClock > 0) return;
+    w.integrity -= 1;
+    w.hitClock = 1.15;
+    w.streak = 0;
+    shake = 18;
+    flash(.32);
+    sfx('winghit');
+    toast(w.integrity > 0 ? `SUIT IMPACT / INTEGRITY ${w.integrity}` : 'EMERGENCY CHUTE / HARD LANDING');
+    if (w.integrity <= 0) finishWingsuit(true);
+  }
+
+  function updateWingsuitHUD() {
+    const w = wingsuit;
+    $('#wingSpeed').textContent = Math.round(w.speed * 2.2);
+    $('#wingGates').textContent = `${w.collected}/${w.gates.length}`;
+    $('#wingIntegrity').textContent = '◆'.repeat(w.integrity) + '◇'.repeat(3 - w.integrity);
+    $('#wingTime').textContent = `${Math.max(0, w.time).toFixed(1)}s`;
+  }
+
+  function finishWingsuit(crashed = false) {
+    if (!wingsuit || mode !== 'wingsuit') return;
+    const w = wingsuit;
+    const clean = w.integrity === 3;
+    const bonus = crashed ? 200 : 700 + w.collected * 90 + (clean ? 900 : 0);
+    score += bonus;
+    stats.interludes += 1;
+    armour = Math.min(100, armour + (clean ? 20 : crashed ? 4 : 10));
+    toast(`${crashed ? 'HARD LANDING' : clean ? 'FLAWLESS RUN' : 'WINGSUIT RECOVERED'} / +${bonus}`);
+    sfx(crashed ? 'winghit' : 'mission');
+    wingsuit = null;
+    mode = 'play';
+    cabinet.classList.remove('wingsuit-mode');
+    $('#wingsuitHud').classList.add('hidden');
+    intermission = 0;
+    advanceMission();
+  }
+
+  function wingProject(x, y, z) {
+    const depth = z - wingsuit.distance;
+    if (depth < 3 || depth > 620) return null;
+    const focal = Math.min(W * .82, H * 1.05);
+    const scale = focal / depth;
+    return { x: W / 2 + (x - wingsuit.x) * scale, y: H * .56 - (y - wingsuit.y * .16) * scale, s: scale, depth };
+  }
+
+  function wingLine(a, b, colour, alpha = 1, width = 1) {
+    const A = wingProject(...a), B = wingProject(...b);
+    if (!A || !B) return;
+    ctx.strokeStyle = colour; ctx.globalAlpha = alpha * clamp(1 - A.depth / 700, .12, 1); ctx.lineWidth = width;
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+
+  function drawWingsuit() {
+    const w = wingsuit;
+    if (!w) return;
+    const b = w.biome;
+    const gradient = ctx.createLinearGradient(0, 0, 0, H);
+    gradient.addColorStop(0, b.sky); gradient.addColorStop(.58, b.haze); gradient.addColorStop(1, b.sky);
+    ctx.fillStyle = gradient; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+    drawWingWorld(b);
+    const items = [
+      ...w.gates.filter((g) => !g.resolved).map((g) => ({ z: g.z, fn: () => drawWingGate(g, b) })),
+      ...w.hazards.filter((h) => !h.resolved).map((h) => ({ z: h.z, fn: () => drawWingHazard(h, b) }))
+    ].sort((a, c) => c.z - a.z);
+    items.forEach((item) => item.fn());
+    drawWingPilot(b);
+    ctx.restore();
+    ctx.strokeStyle = b.line; ctx.globalAlpha = .18; ctx.beginPath();
+    for (let i = 0; i < 38; i += 1) { const x = hash(i + Math.floor(gameTime * 8)) * W; const y = hash(i + 70) * H; ctx.moveTo(x, y); ctx.lineTo(x + (x - W / 2) * .08, y + 32 + w.speed * .12); }
+    ctx.stroke(); ctx.globalAlpha = 1;
+  }
+
+  function drawWingWorld(b) {
+    const w = wingsuit;
+    if (b.id === 'moon') {
+      ctx.strokeStyle = b.hot; ctx.globalAlpha = .55; ctx.beginPath(); ctx.arc(W * .78, H * .2, Math.min(W, H) * .11, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    for (let z = Math.ceil(w.distance / 45) * 45; z < w.distance + 610; z += 45) {
+      const terrainLeft = wingsuitTerrain(-105, z), terrainRight = wingsuitTerrain(105, z), terrainMid = wingsuitTerrain(0, z);
+      wingLine([-130, terrainLeft, z], [0, terrainMid, z], b.line, .24);
+      wingLine([0, terrainMid, z], [130, terrainRight, z], b.line, .24);
+      if (b.id === 'cliffs') wingLine([-58, 4, z], [58, 4, z], '#4bb7d5', .2);
+      for (const x of [-120, -80, -40, 0, 40, 80, 120]) wingLine([x, wingsuitTerrain(x, z), z], [x, wingsuitTerrain(x, z + 45), z + 45], b.line, .16);
+    }
+    for (let i = 0; i < 19; i += 1) {
+      const z = Math.ceil(w.distance / 80) * 80 + i * 80;
+      const side = i % 2 ? -1 : 1;
+      const x = side * (62 + hash(i + interludeIndex * 5) * 66);
+      const base = wingsuitTerrain(x, z);
+      const height = b.id === 'moon' ? 13 : b.id === 'jungle' ? 42 : b.id === 'cliffs' ? 60 : 48 + hash(i + 90) * 60;
+      if (b.id === 'jungle') {
+        wingLine([x, base, z], [x, base + height, z], b.line, .62, 2);
+        for (let a = 0; a < 6; a += 1) wingLine([x, base + height, z], [x + Math.cos(a) * 18, base + height + Math.sin(a) * 7, z], b.line, .5);
+      } else if (b.id === 'moon') {
+        const p = wingProject(x, base, z); if (p) { ctx.strokeStyle = b.line; ctx.globalAlpha = .28; ctx.beginPath(); ctx.ellipse(p.x, p.y, 13 * p.s, 4 * p.s, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
+      } else {
+        wingLine([x - 30, base, z], [x, base + height, z], b.line, .55);
+        wingLine([x, base + height, z], [x + 32, base, z], b.line, .55);
+        wingLine([x - 30, base, z], [x + 32, base, z], b.line, .3);
+      }
+    }
+  }
+
+  function drawWingGate(gate, b) {
+    const p = wingProject(gate.x, gate.y, gate.z);
+    if (!p) return;
+    const r = gate.radius * p.s;
+    ctx.strokeStyle = b.hot; ctx.shadowColor = b.hot; ctx.shadowBlur = 18; ctx.lineWidth = clamp(p.s * 1.5, 1, 4); ctx.globalAlpha = clamp(1 - p.depth / 700, .22, 1);
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(p.x, p.y, r * .78, 0, TAU); ctx.stroke();
+    for (let a = 0; a < 4; a += 1) { const q = a * Math.PI / 2 + gameTime; ctx.beginPath(); ctx.moveTo(p.x + Math.cos(q) * r * .82, p.y + Math.sin(q) * r * .82); ctx.lineTo(p.x + Math.cos(q) * r * 1.18, p.y + Math.sin(q) * r * 1.18); ctx.stroke(); }
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  }
+
+  function drawWingHazard(hazard, b) {
+    const p = wingProject(hazard.x, hazard.y, hazard.z);
+    if (!p) return;
+    const r = hazard.size * p.s;
+    ctx.strokeStyle = b.danger; ctx.globalAlpha = clamp(1 - p.depth / 640, .2, .9); ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 8; i += 1) { const a = i / 8 * TAU; const rr = r * (i % 2 ? .55 : 1); const x = p.x + Math.cos(a + gameTime * .4) * rr; const y = p.y + Math.sin(a + gameTime * .4) * rr; if (!i) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+    ctx.stroke(); ctx.globalAlpha = 1;
+  }
+
+  function drawWingPilot(b) {
+    const x = W / 2, y = H * .72;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(wingsuit.bank * .42); ctx.strokeStyle = b.hot; ctx.fillStyle = b.sky; ctx.shadowColor = b.line; ctx.shadowBlur = 15; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-5, -24); ctx.lineTo(-42, 4); ctx.lineTo(-13, 0); ctx.lineTo(-8, 34); ctx.lineTo(0, 11); ctx.lineTo(8, 34); ctx.lineTo(13, 0); ctx.lineTo(42, 4); ctx.lineTo(5, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -30, 6, 0, TAU); ctx.stroke(); ctx.shadowBlur = 0; ctx.restore();
   }
 
   function worldToScreen(x, y, z) {
@@ -808,6 +1063,7 @@
   }
 
   function draw() {
+    if (mode === 'wingsuit') { drawWingsuit(); return; }
     const palette = pal();
     ctx.fillStyle = palette[0];
     ctx.fillRect(0, 0, W, H);
